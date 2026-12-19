@@ -1,21 +1,118 @@
-plugins {
-    id 'fabric-loom' version '1.10-SNAPSHOT'
+package dev.astral.axtrnl;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.List;
+
+public final class Axtrnl implements ClientModInitializer {
+
+    public abstract static class Module {
+        public final String name;
+        public final KeyBinding bind;
+        private boolean enabled;
+
+        protected Module(String name, int key) {
+            this.name = name;
+            this.bind = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding("axtrnl." + name.toLowerCase(), InputUtil.Type.KEYSYM, key, "category.axtrnl"));
+        }
+
+        public final void toggle(MinecraftClient mc) {
+            enabled = !enabled;
+            if (enabled) onEnable(mc); else onDisable(mc);
+            if (mc.player != null)
+                mc.player.sendMessage(Text.literal("[Axtrnl] " + name + (enabled ? " §aON" : " §cOFF")), true);
+        }
+
+        public final boolean enabled() { return enabled; }
+        protected void onEnable(MinecraftClient mc) {}
+        protected void onDisable(MinecraftClient mc) {}
+        public void tick(MinecraftClient mc) {}
+    }
+
+    static final class AutoSprint extends Module {
+        AutoSprint() { super("AutoSprint", GLFW.GLFW_KEY_R); }
+
+        @Override public void tick(MinecraftClient mc) {
+            var p = mc.player;
+            if (p != null && mc.options.forwardKey.isPressed()
+                    && !p.horizontalCollision && !p.isUsingItem())
+                p.setSprinting(true);
+        }
+    }
+
+    static final class Fullbright extends Module {
+        Fullbright() { super("Fullbright", GLFW.GLFW_KEY_G); }
+
+        @Override public void tick(MinecraftClient mc) {
+            if (mc.player != null)
+                mc.player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.NIGHT_VISION, 400, 0, false, false, false));
+        }
+
+        @Override protected void onDisable(MinecraftClient mc) {
+            if (mc.player != null) mc.player.removeStatusEffect(StatusEffects.NIGHT_VISION);
+        }
+    }
+
+    static final class KillAura extends Module {
+        private static final double RANGE = 3.5;
+
+        KillAura() { super("KillAura", GLFW.GLFW_KEY_K); }
+
+        @Override public void tick(MinecraftClient mc) {
+            var p = mc.player;
+            var w = mc.world;
+            var im = mc.interactionManager;
+            if (p == null || w == null || im == null || !p.isAlive() || mc.currentScreen != null) return;
+            if (p.getAttackCooldownProgress(0.5f) < 1.0f) return;
+
+            LivingEntity target = null;
+            double best = RANGE * RANGE;
+            for (Entity e : w.getEntities()) {
+                if (!(e instanceof LivingEntity le) || le == p || !le.isAlive() || le.isInvulnerable()) continue;
+                if (!(le instanceof PlayerEntity || le instanceof HostileEntity)) continue;
+                double d = p.squaredDistanceTo(le);
+                if (d >= best || !p.canSee(le)) continue;
+                best = d;
+                target = le;
+            }
+            if (target == null) return;
+
+            Vec3d to = target.getBoundingBox().getCenter().subtract(p.getEyePos());
+            p.setYaw((float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90f);
+            p.setPitch((float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+
+            im.attackEntity(p, target);
+            p.swingHand(Hand.MAIN_HAND);
+        }
+    }
+
+    private static final List<Module> MODULES =
+        List.of(new AutoSprint(), new Fullbright(), new KillAura());
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            for (Module m : MODULES) {
+                while (m.bind.wasPressed()) m.toggle(mc);
+                if (m.enabled()) m.tick(mc);
+            }
+        });
+    }
 }
-
-base { archivesName = 'axtrnl' }
-version = '0.2.0'
-
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-}
-
-java {
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
-tasks.withType(JavaCompile).configureEach { options.release = 21 }
