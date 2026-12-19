@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "axtrnl",
+  "version": "0.2.0",
+  "name": "Axtrnl",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.astral.axtrnl.Axtrnl"] },
+  "depends": { "fabricloader": ">=0.16", "minecraft": "~1.21.6", "java": ">=21", "fabric-api": "*" }
+}
