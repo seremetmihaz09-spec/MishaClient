@@ -4,7 +4,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
 import org.lwjgl.glfw.GLFW;
 
 public final class FpsBoost extends Axtrnl.Module {
@@ -12,7 +11,6 @@ public final class FpsBoost extends Axtrnl.Module {
     private boolean vsync, shadows;
     private double entityScale;
     private GraphicsMode gfx;
-    private ParticlesMode particles;
     private CloudRenderMode clouds;
 
     public FpsBoost() {
@@ -31,7 +29,6 @@ public final class FpsBoost extends Axtrnl.Module {
         shadows = o.getEntityShadows().getValue();
         entityScale = o.getEntityDistanceScaling().getValue();
         gfx = o.getGraphicsMode().getValue();
-        particles = o.getParticles().getValue();
         clouds = o.getCloudRenderMode().getValue();
 
         o.getViewDistance().setValue(Math.min(view, 8));
@@ -42,7 +39,6 @@ public final class FpsBoost extends Axtrnl.Module {
         o.getEntityShadows().setValue(false);
         o.getEntityDistanceScaling().setValue(0.5);
         o.getGraphicsMode().setValue(GraphicsMode.FAST);
-        o.getParticles().setValue(ParticlesMode.MINIMAL);
         o.getCloudRenderMode().setValue(CloudRenderMode.OFF);
     }
 
@@ -58,7 +54,6 @@ public final class FpsBoost extends Axtrnl.Module {
         o.getEntityShadows().setValue(shadows);
         o.getEntityDistanceScaling().setValue(entityScale);
         o.getGraphicsMode().setValue(gfx);
-        o.getParticles().setValue(particles);
         o.getCloudRenderMode().setValue(clouds);
     }
 }
