@@ -4,6 +4,6 @@
   "version": "0.2.0",
   "name": "Axtrnl",
   "environment": "client",
-    "entrypoints": { "client": ["dev.astral.axtrnl.Axtrnl", "dev.astral.axtrnl.Menu"] },
+    "entrypoints": { "client": ["dev.astral.axtrnl.Axtrnl", "dev.astral.axtrnl.Menu"] }, "dev.astral.axtrnl.Hud"] },
   "depends": { "fabricloader": ">=0.16", "minecraft": "~1.21.6", "java": ">=21", "fabric-api": "*" }
 }
