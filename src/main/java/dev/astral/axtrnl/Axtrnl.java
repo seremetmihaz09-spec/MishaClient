@@ -103,7 +103,7 @@ public final class Axtrnl implements ClientModInitializer {
         }
     }
 
-    private static final List<Module> MODULES =
+    static final List<Module> MODULES =
         List.of(new AutoSprint(), new Fullbright(), new KillAura());
 
     @Override
