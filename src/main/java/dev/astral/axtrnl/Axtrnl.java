@@ -104,7 +104,7 @@ public final class Axtrnl implements ClientModInitializer {
     }
 
     static final List<Module> MODULES =
-        List.of(new AutoSprint(), new Fullbright(), new KillAura());
+        List.of(new AutoSprint(), new Fullbright(), new KillAura()‚ new FpsBoost());
 
     @Override
     public void onInitializeClient() {
