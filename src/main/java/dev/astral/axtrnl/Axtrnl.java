@@ -70,6 +70,15 @@ public final class Axtrnl implements ClientModInitializer {
         }
     }
 
+    static final class PlayersOnly extends Module {
+        static boolean on;
+
+        PlayersOnly() { super("PlayersOnly", GLFW.GLFW_KEY_UNKNOWN); }
+
+        @Override protected void onEnable(MinecraftClient mc) { on = true; }
+        @Override protected void onDisable(MinecraftClient mc) { on = false; }
+    }
+
     static final class KillAura extends Module {
         private static final double RANGE = 3.5;
 
@@ -86,7 +95,7 @@ public final class Axtrnl implements ClientModInitializer {
             double best = RANGE * RANGE;
             for (Entity e : w.getEntities()) {
                 if (!(e instanceof LivingEntity le) || le == p || !le.isAlive() || le.isInvulnerable()) continue;
-                if (!(le instanceof PlayerEntity || le instanceof HostileEntity)) continue;
+                if (!(le instanceof PlayerEntity || (!PlayersOnly.on && le instanceof HostileEntity))) continue;
                 double d = p.squaredDistanceTo(le);
                 if (d >= best || !p.canSee(le)) continue;
                 best = d;
@@ -104,7 +113,7 @@ public final class Axtrnl implements ClientModInitializer {
     }
 
         static final List<Module> MODULES =
-        List.of(new AutoSprint(), new Fullbright(), new KillAura(), new FpsBoost());
+        List.of(new AutoSprint(), new Fullbright(), new KillAura(), new PlayersOnly(), new FpsBoost());
 
     @Override
     public void onInitializeClient() {
