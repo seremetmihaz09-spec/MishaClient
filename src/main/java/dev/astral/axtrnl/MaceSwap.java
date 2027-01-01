@@ -20,7 +20,7 @@ public final class MaceSwap {
         var inv = mc.player.getInventory();
         int hotbarSlot = inv.getSelectedSlot();
 
-        if (inv.getMainHandStack().isOf(Items.MACE)) return;
+        if (mc.player.getMainHandStack().isOf(Items.MACE)) return;
 
         int found = -1;
         for (int i = 0; i < inv.main.size(); i++) {
