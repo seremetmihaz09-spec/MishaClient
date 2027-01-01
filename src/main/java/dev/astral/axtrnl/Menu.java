@@ -33,7 +33,7 @@ final class MenuScreen extends Screen {
     private static final String TELEGRAM = "https://t.me/";
 
     private static final int PANEL_W = 420;
-    private static final int PANEL_H = 240;
+    private static final int PANEL_H = 268;
     private static final int SIDE_W = 110;
     private static final int FOOT_H = 26;
     private static final int ROW_H = 20;
