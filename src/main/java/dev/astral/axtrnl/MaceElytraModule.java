@@ -8,6 +8,7 @@ import net.minecraft.item.FireworkRocketItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
@@ -137,10 +138,11 @@ public final class MaceElytraModule {
         int slot = findFireworkSlot();
         if (slot == -1) return false;
 
-        int prevSelected = MC.player.getInventory().selectedSlot;
+        int prevSelected = MC.player.getInventory().getSelectedSlot();
         if (slot < 9) {
             switchToHotbarSlot(slot);
             MC.interactionManager.interactItem(MC.player, Hand.MAIN_HAND);
+            switchToHotbarSlot(prevSelected);
             return true;
         }
 
@@ -153,8 +155,11 @@ public final class MaceElytraModule {
     }
 
     private void switchToHotbarSlot(int slot) {
-        if (slot >= 0 && slot < 9 && MC.player.getInventory().selectedSlot != slot) {
-            MC.player.getInventory().selectedSlot = slot;
+        if (slot >= 0 && slot < 9 && MC.player.getInventory().getSelectedSlot() != slot) {
+            MC.player.getInventory().setSelectedSlot(slot);
+            if (MC.getNetworkHandler() != null) {
+                MC.getNetworkHandler().sendPacket(new UpdateSelectedSlotC2SPacket(slot));
+            }
         }
     }
 
