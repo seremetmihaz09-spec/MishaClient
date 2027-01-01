@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.Items;
 import net.minecraft.screen.slot.SlotActionType;
 import org.lwjgl.glfw.GLFW;
@@ -21,9 +22,8 @@ public final class ChestSwap {
         int chestSlot = 6;
         int armorItemId = 38;
 
-        boolean hasElytra = inv.getArmorStack(2).isOf(Items.ELYTRA);
-        boolean hasChest = inv.getArmorStack(2).isOf(Items.CHESTPLATE) ||  inv.getArmorStack(2).isOf(Items.DIAMOND_CHESTPLATE)
-            || inv.getArmorStack(2).isOf(Items.NETHERITE_CHESTPLATE) || inv.getArmorStack(2).isOf(Items.IRON_CHESTPLATE);
+        var chestStack = mc.player.getEquippedStack(EquipmentSlot.CHEST);
+        boolean hasElytra = chestStack.isOf(Items.ELYTRA);
         String want = hasElytra ? "chestplate" : "elytra";
 
         int found = -1;
