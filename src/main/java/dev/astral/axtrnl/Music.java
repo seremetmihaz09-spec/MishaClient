@@ -50,7 +50,18 @@ public final class Music extends Axtrnl.Module {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer channels = stack.mallocInt(1);
             IntBuffer rate = stack.mallocInt(1);
-            ShortBuffer pcm = STBVorbis.stb_vorbis_decode_filename(song.getAbsolutePath(), channels, rate);
+            ShortBuffer pcm;
+            try {
+                byte[] bytes = java.nio.file.Files.readAllBytes(song.toPath());
+                java.nio.ByteBuffer data = org.lwjgl.system.MemoryUtil.memAlloc(bytes.length);
+                data.put(bytes).flip();
+                pcm = STBVorbis.stb_vorbis_decode_memory(data, channels, rate);
+                org.lwjgl.system.MemoryUtil.memFree(data);
+                if (pcm == null) say(mc, "Размер файла: " + bytes.length + " байт");
+            } catch (java.io.IOException e) {
+                say(mc, "Ошибка чтения: " + e);
+                return;
+            }
             if (pcm == null) {
                 say(mc, "Не удалось открыть " + song.getName());
                 return;
