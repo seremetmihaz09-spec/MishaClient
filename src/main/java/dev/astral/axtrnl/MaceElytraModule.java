@@ -65,7 +65,7 @@ public final class MaceElytraModule {
         double dist = MC.player.distanceTo(target);
         double fallDistance = getEffectiveFallDistance();
 
-        if (!MC.player.isFallFlying()) {
+        if (!isGliding(MC.player)) {
             if (MC.player.isOnGround()) {
                 launchY = MC.player.getY();
                 MC.player.jump();
@@ -74,7 +74,7 @@ public final class MaceElytraModule {
             }
         }
 
-        if (MC.player.isFallFlying()) {
+        if (isGliding(MC.player)) {
             faceEntity(target);
 
             double heightGain = Double.isNaN(launchY) ? 0.0 : (MC.player.getY() - launchY);
@@ -85,7 +85,7 @@ public final class MaceElytraModule {
             }
         }
 
-        if (dist <= strikeRange && (MC.player.isFallFlying() || fallDistance >= 1.5)) {
+        if (dist <= strikeRange && (isGliding(MC.player) || fallDistance >= 1.5)) {
             if (attackTimer == 0) {
                 switchToHotbarSlot(maceSlot);
                 faceEntity(target);
@@ -94,6 +94,10 @@ public final class MaceElytraModule {
                 attackTimer = attackCooldownTicks;
             }
         }
+    }
+
+    private boolean isGliding(PlayerEntity player) {
+        return player.isGliding();
     }
 
     private boolean hasElytraEquipped() {
@@ -141,9 +145,10 @@ public final class MaceElytraModule {
         }
 
         int syncId = MC.player.playerScreenHandler.syncId;
-        MC.interactionManager.clickSlot(syncId, slot, prevSelected, SlotActionType.SWAP, MC.player);
+        int containerSlot = slot < 9 ? slot + 36 : slot;
+        MC.interactionManager.clickSlot(syncId, containerSlot, prevSelected, SlotActionType.SWAP, MC.player);
         MC.interactionManager.interactItem(MC.player, Hand.MAIN_HAND);
-        MC.interactionManager.clickSlot(syncId, slot, prevSelected, SlotActionType.SWAP, MC.player);
+        MC.interactionManager.clickSlot(syncId, containerSlot, prevSelected, SlotActionType.SWAP, MC.player);
         return true;
     }
 
