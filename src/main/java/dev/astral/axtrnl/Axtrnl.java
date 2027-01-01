@@ -18,8 +18,11 @@ import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public final class Axtrnl implements ClientModInitializer {
+
+    public record Setting(Supplier<String> label, Runnable click) {}
 
     public abstract static class Module {
         public final String name;
@@ -43,6 +46,7 @@ public final class Axtrnl implements ClientModInitializer {
         protected void onEnable(MinecraftClient mc) {}
         protected void onDisable(MinecraftClient mc) {}
         public void tick(MinecraftClient mc) {}
+        public List<Setting> settings() { return List.of(); }
     }
 
     static final class AutoSprint extends Module {
@@ -70,17 +74,15 @@ public final class Axtrnl implements ClientModInitializer {
         }
     }
 
-    static final class PlayersOnly extends Module {
-        static boolean on;
-
-        PlayersOnly() { super("PlayersOnly", GLFW.GLFW_KEY_UNKNOWN); }
-
-        @Override protected void onEnable(MinecraftClient mc) { on = true; }
-        @Override protected void onDisable(MinecraftClient mc) { on = false; }
-    }
-
     static final class KillAura extends Module {
         private static final double RANGE = 3.5;
+        private boolean players = true, mobs = true;
+
+        @Override public List<Setting> settings() {
+            return List.of(
+                new Setting(() -> "Игроки: " + (players ? "ON" : "OFF"), () -> players = !players),
+                new Setting(() -> "Мобы: " + (mobs ? "ON" : "OFF"), () -> mobs = !mobs));
+        }
 
         KillAura() { super("KillAura", GLFW.GLFW_KEY_K); }
 
@@ -95,7 +97,7 @@ public final class Axtrnl implements ClientModInitializer {
             double best = RANGE * RANGE;
             for (Entity e : w.getEntities()) {
                 if (!(e instanceof LivingEntity le) || le == p || !le.isAlive() || le.isInvulnerable()) continue;
-                if (!(le instanceof PlayerEntity || (!PlayersOnly.on && le instanceof HostileEntity))) continue;
+                if (!((players && le instanceof PlayerEntity) || (mobs && le instanceof HostileEntity))) continue;
                 double d = p.squaredDistanceTo(le);
                 if (d >= best || !p.canSee(le)) continue;
                 best = d;
@@ -113,7 +115,7 @@ public final class Axtrnl implements ClientModInitializer {
     }
 
         static final List<Module> MODULES =
-        List.of(new AutoSprint(), new Fullbright(), new KillAura(), new PlayersOnly(), new FpsBoost());
+        List.of(new AutoSprint(), new Fullbright(), new KillAura(), new FpsBoost(), new Music());
 
     @Override
     public void onInitializeClient() {

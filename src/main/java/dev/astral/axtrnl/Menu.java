@@ -116,7 +116,9 @@ final class MenuScreen extends Screen {
 
             ctx.drawTextWithShadow(tr, m.name, rowX() + 8, y + 6, TEXT);
             String key = m.bind.getBoundKeyLocalizedText().getString();
-            ctx.drawTextWithShadow(tr, key, rowX() + rowW() - 70 - tr.getWidth(key), y + 6, DIM);
+            ctx.drawTextWithShadow(tr, key, rowX() + rowW() - 100 - tr.getWidth(key), y + 6, DIM);
+            if (!m.settings().isEmpty())
+                ctx.drawTextWithShadow(tr, "[...]", rowX() + rowW() - 80, y + 6, ACCENT);
 
             int pw = 44;
             int pxx = rowX() + rowW() - pw - 6;
@@ -137,6 +139,16 @@ final class MenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int row = 0;
+        for (Axtrnl.Module m : Axtrnl.MODULES) {
+            int y = rowY(row++);
+            boolean dots = button == 0 && over(mouseX, mouseY, rowX() + rowW() - 90, y, 36, ROW_H);
+            boolean right = button == 1 && over(mouseX, mouseY, rowX(), y, rowW(), ROW_H);
+            if ((dots || right) && !m.settings().isEmpty()) {
+                client.setScreen(new SettingsScreen(this, m));
+                return true;
+            }
+        }
         if (button == 0) {
             int i = 0;
             for (Axtrnl.Module m : Axtrnl.MODULES) {
